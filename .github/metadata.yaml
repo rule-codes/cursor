@@ -1,0 +1,9 @@
+description: "The algebraic cursor: a positioned, multipass read head over a sequence."
+topics:
+  - primitives
+  - cursor
+  - iteration
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
