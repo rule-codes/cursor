@@ -1,6 +1,6 @@
 import Cursor
 
-private struct OwnedValue: ~Copyable {
+struct OwnedValue: ~Copyable {
     let value: Int
 }
 
