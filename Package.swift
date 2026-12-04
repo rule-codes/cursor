@@ -34,10 +34,6 @@ let package = Package(
             url: "https://github.com/rule-codes/cardinal",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/carrier",
-            branch: "main"
-        ),
     ],
     targets: [
         .target(
@@ -46,7 +42,6 @@ let package = Package(
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Checkpoint", package: "checkpoint"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Carrier", package: "carrier"),
             ],
             path: "Sources/Cursor"
         ),

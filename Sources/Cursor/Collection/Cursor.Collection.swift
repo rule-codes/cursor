@@ -1,6 +1,5 @@
 #if Collection
     public import Cardinal
-    public import Carrier
     import Checkpoint
     import Iterator
 
@@ -61,24 +60,28 @@
         }
         // swift-linter:disable:next compound identifier
         // REASON: mirrors Swift.RangeReplaceableCollection.removeFirst(_:), with a typed count.
-        public mutating func removeFirst(
-            _ count: some Carrier::Carrier.`Protocol`<Cardinal>
-        ) throws(Error) {
-            let requested = count.underlying
+        public mutating func removeFirst(_ count: Cardinal) throws(Error) {
             let available = Cardinal(UInt(self.count))
-            guard requested <= available, let distance = Int(exactly: requested) else {
-                throw .insufficientElements(requested: requested, available: available)
+            guard count <= available, let distance = Int(exactly: count) else {
+                throw .insufficientElements(requested: count, available: available)
             }
             position = base.index(position, offsetBy: distance)
         }
-        public func element(
-            at offset: some Carrier::Carrier.`Protocol`<Cardinal>
-        ) throws(Error) -> Element {
-            let offset = offset.underlying
+        @available(*, deprecated, message: "rewrite: removeFirst(Cardinal(UInt($0)))")
+        public mutating func removeFirst(_ count: Int) throws(Error) {
+            precondition(count >= 0, "A count is not negative")
+            try removeFirst(Cardinal(UInt(count)))
+        }
+        public func element(at offset: Cardinal) throws(Error) -> Element {
             guard offset < Cardinal(UInt(count)), let distance = Int(exactly: offset) else {
                 throw .invalidOffset(offset)
             }
             return base[base.index(position, offsetBy: distance)]
+        }
+        @available(*, deprecated, message: "rewrite: element(at: Cardinal(UInt($0)))")
+        public func element(at offset: Int) throws(Error) -> Element {
+            precondition(offset >= 0, "An offset is not negative")
+            return try element(at: Cardinal(UInt(offset)))
         }
     }
     extension Cursor.Collection: Sendable where Base: Sendable, Base.Index: Sendable {}
