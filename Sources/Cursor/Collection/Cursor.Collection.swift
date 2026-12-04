@@ -68,6 +68,8 @@
             position = base.index(position, offsetBy: distance)
         }
         @available(*, deprecated, message: "rewrite: removeFirst(Cardinal(UInt($0)))")
+        // swift-linter:disable:next compound identifier
+        // REASON: the old Int form of removeFirst(_:), kept as a forwarder for one landing.
         public mutating func removeFirst(_ count: Int) throws(Error) {
             precondition(count >= 0, "A count is not negative")
             try removeFirst(Cardinal(UInt(count)))
