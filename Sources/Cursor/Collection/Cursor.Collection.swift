@@ -1,19 +1,11 @@
 #if Collection
+    public import Cardinal
+    public import Carrier
     import Checkpoint
     import Iterator
 
     extension Cursor {
-        public enum CollectionError: Swift::Error, Equatable {
-            case empty
-            case insufficientElements(requested: Int, available: Int)
-            case invalidCheckpoint
-            case invalidOffset(Int)
-        }
-
-        public struct Collection<Base: Swift::Collection>: Cursor.`Protocol` {
-            public typealias Element = Base.Element
-            public typealias Failure = Never
-            public typealias Checkpoint = Base.Index
+        public struct Collection<Base: Swift::Collection> {
             private let base: Base
             private var position: Base.Index
 
@@ -22,6 +14,12 @@
                 self.position = base.startIndex
             }
         }
+    }
+
+    extension Cursor.Collection: Cursor.`Protocol` {
+        public typealias Element = Base.Element
+        public typealias Failure = Never
+        public typealias Checkpoint = Base.Index
     }
 
     extension Cursor.Collection {
@@ -50,25 +48,37 @@
             precondition(isValid(checkpoint), "Checkpoint is not an index in this collection")
             position = checkpoint
         }
-        public mutating func restore(to checkpoint: Checkpoint) throws(Cursor.CollectionError) {
+        public mutating func restore(to checkpoint: Checkpoint) throws(Error) {
             guard isValid(checkpoint) else { throw .invalidCheckpoint }
             position = checkpoint
         }
         @discardableResult
-        public mutating func removeFirst() throws(Cursor.CollectionError) -> Element {
+        // swift-linter:disable:next compound identifier
+        // REASON: mirrors Swift.RangeReplaceableCollection.removeFirst(), the throwing form of `next()`.
+        public mutating func removeFirst() throws(Error) -> Element {
             guard let value = next() else { throw .empty }
             return value
         }
-        public mutating func removeFirst(_ count: Int) throws(Cursor.CollectionError) {
-            let available = self.count
-            guard count >= 0, count <= available else {
-                throw .insufficientElements(requested: count, available: available)
+        // swift-linter:disable:next compound identifier
+        // REASON: mirrors Swift.RangeReplaceableCollection.removeFirst(_:), with a typed count.
+        public mutating func removeFirst(
+            _ count: some Carrier::Carrier.`Protocol`<Cardinal>
+        ) throws(Error) {
+            let requested = count.underlying
+            let available = Cardinal(UInt(self.count))
+            guard requested <= available, let distance = Int(exactly: requested) else {
+                throw .insufficientElements(requested: requested, available: available)
             }
-            position = base.index(position, offsetBy: count)
+            position = base.index(position, offsetBy: distance)
         }
-        public func element(at offset: Int) throws(Cursor.CollectionError) -> Element {
-            guard offset >= 0, offset < count else { throw .invalidOffset(offset) }
-            return base[base.index(position, offsetBy: offset)]
+        public func element(
+            at offset: some Carrier::Carrier.`Protocol`<Cardinal>
+        ) throws(Error) -> Element {
+            let offset = offset.underlying
+            guard offset < Cardinal(UInt(count)), let distance = Int(exactly: offset) else {
+                throw .invalidOffset(offset)
+            }
+            return base[base.index(position, offsetBy: distance)]
         }
     }
     extension Cursor.Collection: Sendable where Base: Sendable, Base.Index: Sendable {}

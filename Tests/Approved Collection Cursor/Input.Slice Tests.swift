@@ -1,4 +1,5 @@
 #if Collection
+    import Cardinal
     import Cursor
     import Testing
 
@@ -36,9 +37,7 @@
         }
 
         @Test
-        func `collection traversal follows the current input position`() throws(Cursor
-            .CollectionError)
-        {
+        func `collection traversal follows the current input position`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
             _ = try slice.removeFirst()
@@ -50,7 +49,7 @@
         }
 
         @Test
-        func `removeFirst() consumes element`() throws(Cursor.CollectionError) {
+        func `removeFirst() consumes element`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
             let first = try slice.removeFirst()
@@ -61,10 +60,10 @@
         }
 
         @Test
-        func `removeFirst(n) advances by n elements`() throws(Cursor.CollectionError) {
+        func `removeFirst(n) advances by n elements`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
-            let three = 3
+            let three: Cardinal = 3
             try slice.removeFirst(three)
             let expectedCount = 2
             #expect(slice.count == expectedCount)
@@ -72,14 +71,14 @@
         }
 
         @Test
-        func `checkpoint returns current position`() throws(Cursor.CollectionError) {
+        func `checkpoint returns current position`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
             _ = try slice.removeFirst()
             let cp = slice.checkpoint
             _ = try slice.removeFirst()
             #expect(slice.first == 3)
-            do throws(Cursor.CollectionError) {
+            do throws(Cursor.Collection<[Int]>.Error) {
                 try slice.restore(to: cp)
             } catch {
                 Issue.record("restore(to:) failed: \(error)")
@@ -89,7 +88,7 @@
         }
 
         @Test
-        func `checkpoint and restore roundtrip`() throws(Cursor.CollectionError) {
+        func `checkpoint and restore roundtrip`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
             let cp = slice.checkpoint
@@ -97,7 +96,7 @@
             _ = try slice.removeFirst()
             let expectedCount3 = 3
             #expect(slice.count == expectedCount3)
-            do throws(Cursor.CollectionError) {
+            do throws(Cursor.Collection<[Int]>.Error) {
                 try slice.restore(to: cp)
             } catch {
                 Issue.record("restore(to:) failed: \(error)")
@@ -112,16 +111,16 @@
         func `subscript offset access`() throws {
             let collection = [10, 20, 30, 40, 50]
             let slice = Cursor.Collection(collection)
-            let offset0 = 0
-            let offset2 = 2
-            let offset4 = 4
+            let offset0: Cardinal = 0
+            let offset2: Cardinal = 2
+            let offset4: Cardinal = 4
             #expect(try slice.element(at: offset0) == 10)
             #expect(try slice.element(at: offset2) == 30)
             #expect(try slice.element(at: offset4) == 50)
         }
 
         @Test
-        func `remaining returns self`() throws(Cursor.CollectionError) {
+        func `remaining returns self`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
             _ = try slice.removeFirst()
@@ -134,7 +133,7 @@
         func `removeFirst() throws when empty`() throws {
             let collection: [Int] = []
             var slice = Cursor.Collection(collection)
-            #expect(throws: Cursor.CollectionError.empty) {
+            #expect(throws: Cursor.Collection<[Int]>.Error.empty) {
                 try slice.removeFirst()
             }
         }
@@ -144,7 +143,7 @@
             let collection: [Int] = []
             var slice = Cursor.Collection(collection)
             let result: Int?
-            do throws(Cursor.CollectionError) {
+            do throws(Cursor.Collection<[Int]>.Error) {
                 result = try slice.removeFirst()
             } catch {
                 result = nil
@@ -158,7 +157,7 @@
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
             let result: Int?
-            do throws(Cursor.CollectionError) {
+            do throws(Cursor.Collection<[Int]>.Error) {
                 result = try slice.removeFirst()
             } catch {
                 result = nil
@@ -172,7 +171,7 @@
 
     extension `Input.Slice Tests`.`Collection Cursor Test`.`Edge Case` {
         @Test
-        func `single element slice`() throws(Cursor.CollectionError) {
+        func `single element slice`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [42]
             var slice = Cursor.Collection(collection)
             #expect(!slice.isEmpty)
@@ -180,7 +179,7 @@
             let cp = slice.checkpoint
             #expect(try slice.removeFirst() == 42)
             #expect(slice.isEmpty)
-            do throws(Cursor.CollectionError) {
+            do throws(Cursor.Collection<[Int]>.Error) {
                 try slice.restore(to: cp)
             } catch {
                 Issue.record("restore(to:) failed: \(error)")
@@ -190,14 +189,14 @@
         }
 
         @Test
-        func `restore to checkpoint at end`() throws(Cursor.CollectionError) {
+        func `restore to checkpoint at end`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2]
             var slice = Cursor.Collection(collection)
             _ = try slice.removeFirst()
             _ = try slice.removeFirst()
             let cpAtEnd = slice.checkpoint
             #expect(slice.isEmpty)
-            do throws(Cursor.CollectionError) {
+            do throws(Cursor.Collection<[Int]>.Error) {
                 try slice.restore(to: cpAtEnd)
             } catch {
                 Issue.record("restore(to:) failed: \(error)")
@@ -207,7 +206,7 @@
         }
 
         @Test
-        func `nested checkpoint restore`() throws(Cursor.CollectionError) {
+        func `nested checkpoint restore`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
             let cp1 = slice.checkpoint
@@ -216,14 +215,14 @@
             _ = try slice.removeFirst()
             _ = try slice.removeFirst()
             #expect(slice.first == 4)
-            do throws(Cursor.CollectionError) {
+            do throws(Cursor.Collection<[Int]>.Error) {
                 try slice.restore(to: cp2)
             } catch {
                 Issue.record("restore(to:) failed: \(error)")
                 return
             }
             #expect(slice.first == 2)
-            do throws(Cursor.CollectionError) {
+            do throws(Cursor.Collection<[Int]>.Error) {
                 try slice.restore(to: cp1)
             } catch {
                 Issue.record("restore(to:) failed: \(error)")
@@ -233,10 +232,10 @@
         }
 
         @Test
-        func `removeFirst(0) is no-op`() throws(Cursor.CollectionError) {
+        func `removeFirst(0) is no-op`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
-            let zero = 0
+            let zero: Cardinal = 0
             try slice.removeFirst(zero)
             let expectedCount = 3
             #expect(slice.count == expectedCount)
@@ -244,13 +243,13 @@
         }
 
         @Test
-        func `offset access after partial consumption`() throws(Cursor.CollectionError) {
+        func `offset access after partial consumption`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
-            let two = 2
+            let two: Cardinal = 2
             try slice.removeFirst(two)
-            let offset0 = 0
-            let offset2 = 2
+            let offset0: Cardinal = 0
+            let offset2: Cardinal = 2
             #expect(try slice.element(at: offset0) == 3)
             #expect(try slice.element(at: offset2) == 5)
         }
@@ -259,10 +258,10 @@
         func `removeFirst(n) throws when n > count`() throws {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
-            let five = 5
-            let three = 3
+            let five: Cardinal = 5
+            let three: Cardinal = 3
             #expect(
-                throws: Cursor.CollectionError.insufficientElements(
+                throws: Cursor.Collection<[Int]>.Error.insufficientElements(
                     requested: five,
                     available: three
                 )
@@ -274,7 +273,7 @@
 
     extension `Input.Slice Tests`.`Collection Cursor Test`.Integration {
         @Test
-        func `byte parsing scenario`() throws(Cursor.CollectionError) {
+        func `byte parsing scenario`() throws(Cursor.Collection<[UInt8]>.Error) {
             let bytes = [UInt8](arrayLiteral: 0x48, 0x65, 0x6C, 0x6C, 0x6F)
             var input = Cursor.Collection(bytes)
 
@@ -283,7 +282,7 @@
             _ = try input.removeFirst()
             #expect(input.first == 0x6C)
 
-            do throws(Cursor.CollectionError) {
+            do throws(Cursor.Collection<[UInt8]>.Error) {
                 try input.restore(to: cp)
             } catch {
                 Issue.record("restore(to:) failed: \(error)")
@@ -293,19 +292,19 @@
         }
 
         @Test
-        func `element(at:) total accessor`() throws(Cursor.CollectionError) {
+        func `element(at:) total accessor`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3, 4, 5]
             let input = Cursor.Collection(collection)
-            let offset0 = 0
-            let offset4 = 4
+            let offset0: Cardinal = 0
+            let offset4: Cardinal = 4
 
             let v0 = try input.element(at: offset0)
             let v4 = try input.element(at: offset4)
             #expect(v0 == 1)
             #expect(v4 == 5)
-            let offset10 = 10
+            let offset10: Cardinal = 10
             var threw = false
-            do throws(Cursor.CollectionError) {
+            do throws(Cursor.Collection<[Int]>.Error) {
                 _ = try input.element(at: offset10)
             } catch {
                 threw = true

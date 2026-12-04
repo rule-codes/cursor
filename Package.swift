@@ -12,10 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Cursor", targets: ["Cursor"]),
-
-        .library(name: "Cursor Foundation Integration", targets: ["Cursor Foundation Integration"]),
-        .library(name: "Cursor Test Support", targets: ["Cursor Test Support"]),
+        .library(name: "Cursor", targets: ["Cursor"])
     ],
     traits: [
         .trait(
@@ -33,6 +30,14 @@ let package = Package(
             url: "https://github.com/rule-codes/checkpoint",
             branch: "main"
         ),
+        .package(
+            url: "https://github.com/rule-codes/cardinal",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/carrier",
+            branch: "main"
+        ),
     ],
     targets: [
         .target(
@@ -40,37 +45,26 @@ let package = Package(
             dependencies: [
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Checkpoint", package: "checkpoint"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Carrier", package: "carrier"),
             ],
             path: "Sources/Cursor"
-        ),
-
-        .target(
-            name: "Cursor Foundation Integration",
-            dependencies: [
-                .target(name: "Cursor")
-            ],
-            path: "Sources/Cursor Foundation Integration"
-        ),
-        .target(
-            name: "Cursor Test Support",
-            dependencies: [
-                .target(name: "Cursor")
-            ],
-            path: "Tests/Support"
         ),
         .testTarget(
             name: "Cursor Tests",
             dependencies: [
                 .target(name: "Cursor"),
                 .product(name: "Checkpoint Test Support", package: "checkpoint"),
-                .target(name: "Cursor Test Support"),
             ],
             path: "Tests/Cursor Tests",
             resources: [.copy("Fixtures")]
         ),
         .testTarget(
             name: "Approved Collection Cursor Tests",
-            dependencies: [.target(name: "Cursor")],
+            dependencies: [
+                .target(name: "Cursor"),
+                .product(name: "Cardinal", package: "cardinal"),
+            ],
             path: "Tests/Approved Collection Cursor"
         ),
     ],
