@@ -1,6 +1,6 @@
 #if os(macOS)
+    import Compiler_Test_Support
     import Cursor
-    import Diagnostic_Test_Support
     import Foundation
     import Testing
 

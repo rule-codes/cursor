@@ -22,7 +22,7 @@ let package = Package(
         )
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/diagnostic", branch: "main"),
+        .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/iterator",
             branch: "main"
@@ -51,7 +51,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Cursor"),
                 .product(name: "Checkpoint Test Support", package: "checkpoint"),
-                .product(name: "Diagnostic Test Support", package: "diagnostic"),
+                .product(name: "Compiler Test Support", package: "compiler"),
             ],
             path: "Tests/Cursor Tests",
             resources: [.copy("Fixtures")]
