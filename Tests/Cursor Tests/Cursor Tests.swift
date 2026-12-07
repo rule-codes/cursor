@@ -40,12 +40,12 @@ extension `Cursor Tests`.`Cursors restore iteration state` {
         _ = cursor.next()
 
         #expect(
-            RestorableLaws.seekToCurrentIsIdentity(&cursor) { $0.position }
+            Checkpoint.Laws.identity(&cursor) { $0.position }
         )
         #expect(
-            RestorableLaws.checkpointRestoresAcrossMutation(
+            Checkpoint.Laws.restore(
                 &cursor,
-                mutate: { _ = $0.next() },
+                after: { _ = $0.next() },
                 observe: { $0.position }
             )
         )

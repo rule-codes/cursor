@@ -35,11 +35,11 @@ extension `Cursor Tests`.`Standard library cursors restore snapshots` {
         var cursor = [1, 2, 3][...]
         _ = cursor.next()
 
-        #expect(RestorableLaws.seekToCurrentIsIdentity(&cursor) { $0.startIndex })
+        #expect(Checkpoint.Laws.identity(&cursor) { $0.startIndex })
         #expect(
-            RestorableLaws.checkpointRestoresAcrossMutation(
+            Checkpoint.Laws.restore(
                 &cursor,
-                mutate: { _ = $0.next() },
+                after: { _ = $0.next() },
                 observe: { $0.startIndex }
             )
         )
