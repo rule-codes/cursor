@@ -1,5 +1,5 @@
 func proof() {
-    var cursor = ProducingCursor()
+    var cursor = `Producing Cursor`()
     let mark = cursor.checkpoint
     let first = advance(&cursor)!
     cursor.seek(to: mark)

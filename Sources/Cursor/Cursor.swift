@@ -1,1 +1,1 @@
-public enum Cursor {}
+@frozen public enum Cursor {}

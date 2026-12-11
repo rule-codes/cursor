@@ -2,7 +2,7 @@
     public import Cardinal
 
     extension Cursor.Collection {
-        public enum Error: Swift::Error, Equatable {
+        @frozen public enum Error: Swift::Error, Equatable {
             case empty
             case insufficientElements(requested: Cardinal, available: Cardinal)
             case invalidCheckpoint

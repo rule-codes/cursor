@@ -1,5 +1,5 @@
 func proof(_ values: Span<Int>) {
-    var cursor = BorrowedCursor(values)
+    var cursor = `Borrowed Cursor`(values)
     let mark = cursor.checkpoint
     do {
         let result = advance(&cursor)!

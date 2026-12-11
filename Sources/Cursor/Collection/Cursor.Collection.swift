@@ -4,7 +4,7 @@
     import Iterator
 
     extension Cursor {
-        public struct Collection<Base: Swift::Collection> {
+        @frozen public struct Collection<Base: Swift::Collection> {
             private let base: Base
             private var position: Base.Index
 

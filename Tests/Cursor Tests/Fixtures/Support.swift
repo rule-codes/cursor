@@ -1,15 +1,15 @@
 import Cursor
 
-struct OwnedValue: ~Copyable {
+struct `Owned Value`: ~Copyable {
     let value: Int
 }
 
-struct ProducingCursor: Cursor.`Protocol`, ~Copyable {
+struct `Producing Cursor`: Cursor.`Protocol`, ~Copyable {
     var position = 0
 }
 
-extension ProducingCursor {
-    typealias Element = OwnedValue
+extension `Producing Cursor` {
+    typealias Element = `Owned Value`
     typealias Failure = Never
 
     var checkpoint: Int { position }
@@ -18,14 +18,14 @@ extension ProducingCursor {
         position = checkpoint
     }
 
-    mutating func next() -> OwnedValue? {
+    mutating func next() -> `Owned Value`? {
         guard position < 2 else { return nil }
         defer { position += 1 }
-        return OwnedValue(value: position)
+        return `Owned Value`(value: position)
     }
 }
 
-struct BorrowedCursor: Cursor.`Protocol`, ~Copyable, ~Escapable {
+struct `Borrowed Cursor`: Cursor.`Protocol`, ~Copyable, ~Escapable {
     let values: Span<Int>
     var position = 0
 
@@ -35,7 +35,7 @@ struct BorrowedCursor: Cursor.`Protocol`, ~Copyable, ~Escapable {
     }
 }
 
-extension BorrowedCursor {
+extension `Borrowed Cursor` {
     typealias Element = Span<Int>
     typealias Failure = Never
 
@@ -62,4 +62,4 @@ where C.Element: ~Copyable & ~Escapable {
     try cursor.next()
 }
 
-func discard(_ value: consuming OwnedValue) {}
+func discard(_ value: consuming `Owned Value`) {}
