@@ -55,8 +55,10 @@
         // swift-linter:disable:next compound identifier
         // REASON: mirrors Swift.RangeReplaceableCollection.removeFirst(), the throwing form of `next()`.
         public mutating func removeFirst() throws(Error) -> Element {
-            guard let value = next() else { throw .empty }
-            return value
+            guard !isEmpty else { throw .empty }
+            let element = base[position]
+            base.formIndex(after: &position)
+            return element
         }
         // swift-linter:disable:next compound identifier
         // REASON: mirrors Swift.RangeReplaceableCollection.removeFirst(_:), with a typed count.
