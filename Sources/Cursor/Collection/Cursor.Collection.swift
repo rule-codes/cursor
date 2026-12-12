@@ -5,8 +5,8 @@
 
     extension Cursor {
         @frozen public struct Collection<Base: Swift::Collection> {
-            private let base: Base
-            private var position: Base.Index
+            @usableFromInline let base: Base
+            @usableFromInline var position: Base.Index
 
             public init(_ base: Base) {
                 self.base = base
@@ -51,6 +51,7 @@
             guard isValid(checkpoint) else { throw .invalidCheckpoint }
             position = checkpoint
         }
+        @inlinable
         @discardableResult
         // swift-linter:disable:next compound identifier
         // REASON: mirrors Swift.RangeReplaceableCollection.removeFirst(), the throwing form of `next()`.
