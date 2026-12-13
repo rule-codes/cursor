@@ -23,13 +23,13 @@ extension `Cursor Tests` {
             deinit { counts.destroy() }
         }
 
-        enum ReadError: Swift::Error, Equatable {
+        enum Rejection: Swift::Error, Equatable {
             case rejected(Int)
         }
 
         struct Generator: Cursor.`Protocol`, ~Copyable {
             typealias Element = Token
-            typealias Failure = ReadError
+            typealias Failure = Rejection
 
             var position = 0
             let counts: Counts
@@ -40,7 +40,7 @@ extension `Cursor Tests` {
                 position = checkpoint
             }
 
-            mutating func next() throws(ReadError) -> Token? {
+            mutating func next() throws(Rejection) -> Token? {
                 if position == 2 {
                     position += 1
                     throw .rejected(2)
@@ -67,7 +67,7 @@ extension `Cursor Tests` {
             let value: Int
         }
 
-        struct PlainCursor: Cursor.`Protocol` {
+        struct `Plain Cursor`: Cursor.`Protocol` {
             typealias Element = Plain
             typealias Failure = Never
 
@@ -144,7 +144,7 @@ extension `Cursor Tests`.`Cursors preserve output ownership` {
         _ = try Self.advance(&cursor)
         let mark = cursor.checkpoint
 
-        do {
+        do throws(Rejection) {
             _ = try Self.advance(&cursor)
             Issue.record("Expected the cursor's typed failure")
         } catch {
@@ -152,7 +152,7 @@ extension `Cursor Tests`.`Cursors preserve output ownership` {
         }
         #expect(cursor.checkpoint == 3)
         cursor.seek(to: mark)
-        do {
+        do throws(Rejection) {
             _ = try Self.advance(&cursor)
             Issue.record("Expected the restored cursor's typed failure")
         } catch {
@@ -170,7 +170,7 @@ extension `Cursor Tests`.`Cursors preserve output ownership` {
 
     @Test
     func `A cursor can produce elements that do not conform to Equatable`() {
-        var cursor = Self.PlainCursor()
+        var cursor = Self.`Plain Cursor`()
         let mark = cursor.checkpoint
 
         #expect(Self.advance(&cursor)?.value == 42)
@@ -195,7 +195,7 @@ extension `Cursor Tests`.`Cursors preserve output ownership` {
 
     private static func discard(_ token: consuming Token) {}
 
-    private static func produce(_ counts: Counts) throws(ReadError) -> Token {
+    private static func produce(_ counts: Counts) throws(Rejection) -> Token {
         var cursor = Generator(counts: counts)
         return try advance(&cursor)!
     }

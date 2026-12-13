@@ -12,6 +12,10 @@
                 let diagnostic: String
                 let emittedObject: Bool
             }
+
+            struct Failure: Swift.Error {
+                let underlying: any Swift.Error
+            }
         }
     }
 
@@ -68,48 +72,56 @@
             )
         }
 
-        private static func rejection(named name: String) throws -> String {
+        private static func rejection(named name: String) throws(Failure) -> String {
             let compilation = try emit(named: name)
-            try #require(compilation.status != 0, "Fixture unexpectedly emitted successfully")
+            do {
+                try #require(compilation.status != 0, "Fixture unexpectedly emitted successfully")
+            } catch {
+                throw Failure(underlying: error)
+            }
             return compilation.diagnostic
         }
 
-        private static func emit(named name: String) throws -> Compilation {
-            let manager = FileManager.default
-            let products = try Compiler.Products(holding: "Cursor", above: Bundle.module)
-            let fixtures = try #require(Bundle.module.resourceURL).appendingPathComponent("Fixtures")
-            let fixture = fixtures.appendingPathComponent(name)
-            try #require(manager.fileExists(atPath: fixture.path))
-            let support = fixtures.appendingPathComponent("Support.swift")
-            try #require(manager.fileExists(atPath: support.path))
+        private static func emit(named name: String) throws(Failure) -> Compilation {
+            do {
+                let manager = FileManager.default
+                let products = try Compiler.Products(holding: "Cursor", above: Bundle.module)
+                let fixtures = try #require(Bundle.module.resourceURL).appendingPathComponent("Fixtures")
+                let fixture = fixtures.appendingPathComponent(name)
+                try #require(manager.fileExists(atPath: fixture.path))
+                let support = fixtures.appendingPathComponent("Support.swift")
+                try #require(manager.fileExists(atPath: support.path))
 
-            let directory = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-            try manager.createDirectory(at: directory, withIntermediateDirectories: true)
-            defer { try? manager.removeItem(at: directory) }
-            let object = directory.appendingPathComponent("Proof.o")
+                let directory = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+                try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+                defer { try? manager.removeItem(at: directory) }
+                let object = directory.appendingPathComponent("Proof.o")
 
-            #if DEBUG
-                let optimization = "-Onone"
-            #else
-                let optimization = "-O"
-            #endif
+                #if DEBUG
+                    let optimization = "-Onone"
+                #else
+                    let optimization = "-O"
+                #endif
 
-            let run = try Compiler.run(
-                [
-                    "-c", "-whole-module-optimization", "-parse-as-library", optimization,
-                    "-swift-version", "6",
-                    "-enable-experimental-feature", "Lifetimes",
-                    "-module-name", "Proof",
-                ] + products.search + [support.path, fixture.path] + ["-o", object.path],
-                timeout: .seconds(30)
-            )
-            try #require(!run.signalled, Comment(rawValue: run.output))
-            try #require(run.resolved, Comment(rawValue: run.output))
-            return Compilation(
-                status: run.status,
-                diagnostic: run.output,
-                emittedObject: manager.fileExists(atPath: object.path)
-            )
+                let run = try Compiler.run(
+                    [
+                        "-c", "-whole-module-optimization", "-parse-as-library", optimization,
+                        "-swift-version", "6",
+                        "-enable-experimental-feature", "Lifetimes",
+                        "-module-name", "Proof",
+                    ] + products.search + [support.path, fixture.path] + ["-o", object.path],
+                    timeout: .seconds(30)
+                )
+                try #require(!run.signalled, Comment(rawValue: run.output))
+                try #require(run.resolved, Comment(rawValue: run.output))
+                return Compilation(
+                    status: run.status,
+                    diagnostic: run.output,
+                    emittedObject: manager.fileExists(atPath: object.path)
+                )
+            } catch {
+                throw Failure(underlying: error)
+            }
         }
     }
 #endif

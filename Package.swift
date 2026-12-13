@@ -50,19 +50,12 @@ let package = Package(
             name: "Cursor Tests",
             dependencies: [
                 .target(name: "Cursor"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Checkpoint Test Support", package: "checkpoint"),
                 .product(name: "Compiler Test Support", package: "compiler"),
             ],
             path: "Tests/Cursor Tests",
             resources: [.copy("Fixtures")]
-        ),
-        .testTarget(
-            name: "Approved Collection Cursor Tests",
-            dependencies: [
-                .target(name: "Cursor"),
-                .product(name: "Cardinal", package: "cardinal"),
-            ],
-            path: "Tests/Approved Collection Cursor"
         ),
     ],
     swiftLanguageModes: [.v6]
