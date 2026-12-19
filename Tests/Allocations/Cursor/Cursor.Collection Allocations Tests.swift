@@ -8,18 +8,18 @@
         nonisolated(unsafe) static let collectionCursor = Cursor.Collection([1, 2, 3])
 
         @Test
-        func `Cursor.Collection.removeFirst() makes no allocation`() {
-            Self.record("Cursor.Collection.removeFirst()", expected: 0) {
+        func `Cursor.Collection.take() makes no allocation`() {
+            Self.record("Cursor.Collection.take()", expected: 0) {
                 var cursor = Self.collectionCursor
-                do { Benchmark.consume(try cursor.removeFirst()) } catch { Benchmark.consume(0) }
+                do { Benchmark.consume(try cursor.take()) } catch { Benchmark.consume(0) }
             }
         }
 
         @Test
-        func `Cursor.Collection.removeFirst(_:) makes no allocation`() {
-            Self.record("Cursor.Collection.removeFirst(_:)", expected: 0) {
+        func `Cursor.Collection.take(_:) makes no allocation`() {
+            Self.record("Cursor.Collection.take(_:)", expected: 0) {
                 var cursor = Self.collectionCursor
-                do { Benchmark.consume(try cursor.removeFirst(Cardinal(2))) } catch { Benchmark.consume(0) }
+                do { Benchmark.consume(try cursor.take(Cardinal(2))) } catch { Benchmark.consume(0) }
             }
         }
 

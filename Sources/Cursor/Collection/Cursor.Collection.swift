@@ -53,17 +53,13 @@
         }
         @inlinable
         @discardableResult
-        // swift-linter:disable:next compound identifier
-        // REASON: mirrors Swift.RangeReplaceableCollection.removeFirst(), the throwing form of `next()`.
-        public mutating func removeFirst() throws(Error) -> Element {
+        public mutating func take() throws(Error) -> Element {
             guard !isEmpty else { throw .empty }
             let element = base[position]
             base.formIndex(after: &position)
             return element
         }
-        // swift-linter:disable:next compound identifier
-        // REASON: mirrors Swift.RangeReplaceableCollection.removeFirst(_:), with a typed count.
-        public mutating func removeFirst(_ count: Cardinal) throws(Error) {
+        public mutating func take(_ count: Cardinal) throws(Error) {
             let available = Cardinal(UInt(self.count))
             guard count <= available, let distance = Int(exactly: count) else {
                 throw .insufficientElements(requested: count, available: available)

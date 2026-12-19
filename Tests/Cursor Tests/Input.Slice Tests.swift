@@ -40,7 +40,7 @@
         func `collection traversal follows the current input position`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
-            _ = try slice.removeFirst()
+            _ = try slice.take()
 
             #expect(Array(slice.remaining) == [2, 3])
 
@@ -49,10 +49,10 @@
         }
 
         @Test
-        func `removeFirst() consumes element`() throws(Cursor.Collection<[Int]>.Error) {
+        func `take() consumes element`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
-            let first = try slice.removeFirst()
+            let first = try slice.take()
             #expect(first == 1)
             let expectedCount = 2
             #expect(slice.count == expectedCount)
@@ -60,11 +60,11 @@
         }
 
         @Test
-        func `removeFirst(n) advances by n elements`() throws(Cursor.Collection<[Int]>.Error) {
+        func `take(n) advances by n elements`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
             let three: Cardinal = 3
-            try slice.removeFirst(three)
+            try slice.take(three)
             let expectedCount = 2
             #expect(slice.count == expectedCount)
             #expect(slice.first == 4)
@@ -74,9 +74,9 @@
         func `checkpoint returns current position`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
-            _ = try slice.removeFirst()
+            _ = try slice.take()
             let cp = slice.checkpoint
-            _ = try slice.removeFirst()
+            _ = try slice.take()
             #expect(slice.first == 3)
             do throws(Cursor.Collection<[Int]>.Error) {
                 try slice.restore(to: cp)
@@ -92,8 +92,8 @@
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
             let cp = slice.checkpoint
-            _ = try slice.removeFirst()
-            _ = try slice.removeFirst()
+            _ = try slice.take()
+            _ = try slice.take()
             let expectedCount3 = 3
             #expect(slice.count == expectedCount3)
             do throws(Cursor.Collection<[Int]>.Error) {
@@ -123,28 +123,28 @@
         func `remaining returns self`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
-            _ = try slice.removeFirst()
+            _ = try slice.take()
             let remaining = slice.remaining
             #expect(remaining.count == slice.count)
             #expect(remaining.first == slice.first)
         }
 
         @Test
-        func `removeFirst() throws when empty`() throws {
+        func `take() throws when empty`() throws {
             let collection: [Int] = []
             var slice = Cursor.Collection(collection)
             #expect(throws: Cursor.Collection<[Int]>.Error.empty) {
-                try slice.removeFirst()
+                try slice.take()
             }
         }
 
         @Test
-        func `try? removeFirst() returns nil when empty`() throws {
+        func `try? take() returns nil when empty`() throws {
             let collection: [Int] = []
             var slice = Cursor.Collection(collection)
             let result: Int?
             do throws(Cursor.Collection<[Int]>.Error) {
-                result = try slice.removeFirst()
+                result = try slice.take()
             } catch {
                 result = nil
             }
@@ -153,12 +153,12 @@
         }
 
         @Test
-        func `try? removeFirst() consumes element`() throws {
+        func `try? take() consumes element`() throws {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
             let result: Int?
             do throws(Cursor.Collection<[Int]>.Error) {
-                result = try slice.removeFirst()
+                result = try slice.take()
             } catch {
                 result = nil
             }
@@ -177,7 +177,7 @@
             #expect(!slice.isEmpty)
             #expect(slice.first == 42)
             let cp = slice.checkpoint
-            #expect(try slice.removeFirst() == 42)
+            #expect(try slice.take() == 42)
             #expect(slice.isEmpty)
             do throws(Cursor.Collection<[Int]>.Error) {
                 try slice.restore(to: cp)
@@ -192,8 +192,8 @@
         func `restore to checkpoint at end`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2]
             var slice = Cursor.Collection(collection)
-            _ = try slice.removeFirst()
-            _ = try slice.removeFirst()
+            _ = try slice.take()
+            _ = try slice.take()
             let cpAtEnd = slice.checkpoint
             #expect(slice.isEmpty)
             do throws(Cursor.Collection<[Int]>.Error) {
@@ -210,10 +210,10 @@
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
             let cp1 = slice.checkpoint
-            _ = try slice.removeFirst()
+            _ = try slice.take()
             let cp2 = slice.checkpoint
-            _ = try slice.removeFirst()
-            _ = try slice.removeFirst()
+            _ = try slice.take()
+            _ = try slice.take()
             #expect(slice.first == 4)
             do throws(Cursor.Collection<[Int]>.Error) {
                 try slice.restore(to: cp2)
@@ -232,11 +232,11 @@
         }
 
         @Test
-        func `removeFirst(0) is no-op`() throws(Cursor.Collection<[Int]>.Error) {
+        func `take(0) is no-op`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
             let zero: Cardinal = 0
-            try slice.removeFirst(zero)
+            try slice.take(zero)
             let expectedCount = 3
             #expect(slice.count == expectedCount)
             #expect(slice.first == 1)
@@ -247,7 +247,7 @@
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
             let two: Cardinal = 2
-            try slice.removeFirst(two)
+            try slice.take(two)
             let offset0: Cardinal = 0
             let offset2: Cardinal = 2
             #expect(try slice.element(at: offset0) == 3)
@@ -255,7 +255,7 @@
         }
 
         @Test
-        func `removeFirst(n) throws when n > count`() throws {
+        func `take(n) throws when n > count`() throws {
             let collection = [1, 2, 3]
             var slice = Cursor.Collection(collection)
             let five: Cardinal = 5
@@ -266,7 +266,7 @@
                     available: three
                 )
             ) {
-                try slice.removeFirst(five)
+                try slice.take(five)
             }
         }
     }
@@ -278,8 +278,8 @@
             var input = Cursor.Collection(bytes)
 
             let cp = input.checkpoint
-            _ = try input.removeFirst()
-            _ = try input.removeFirst()
+            _ = try input.take()
+            _ = try input.take()
             #expect(input.first == 0x6C)
 
             do throws(Cursor.Collection<[UInt8]>.Error) {
