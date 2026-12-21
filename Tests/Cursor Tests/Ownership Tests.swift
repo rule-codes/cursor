@@ -6,6 +6,7 @@ extension `Cursor Tests` {
     @Suite
     struct `Cursors preserve output ownership` {
         final class Counts: Sendable {
+            // SAFETY: a Mutex, not an actor: these fields change together in one step with no await inside; no atomic holds them.
             let state = Mutex((created: 0, destroyed: 0, cursors: 0))
         }
 
