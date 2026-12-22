@@ -312,4 +312,37 @@
             #expect(threw)
         }
     }
+
+    extension `Input.Slice Tests`.`Collection Cursor Test`.Unit {
+        @Test
+        func `next yields each element in order and then nothing`() {
+            var slice = Cursor.Collection([1, 2])
+
+            #expect(slice.next() == 1)
+            #expect(slice.next() == 2)
+            #expect(slice.next() == nil)
+        }
+
+        @Test
+        func `consumed counts from the start of the collection`() {
+            var slice = Cursor.Collection([1, 2, 3][1...])
+
+            #expect(slice.consumed == 0)
+            _ = slice.next()
+            #expect(slice.consumed == 1)
+        }
+
+        @Test
+        func `seek returns to an earlier checkpoint`() {
+            var slice = Cursor.Collection([1, 2, 3])
+            let start = slice.checkpoint
+            _ = slice.next()
+            _ = slice.next()
+
+            slice.seek(to: start)
+
+            #expect(slice.first == 1)
+            #expect(slice.consumed == 0)
+        }
+    }
 #endif

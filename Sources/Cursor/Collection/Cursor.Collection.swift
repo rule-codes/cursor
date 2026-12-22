@@ -44,7 +44,7 @@
             return candidate == base.endIndex
         }
         public mutating func seek(to checkpoint: Checkpoint) {
-            precondition(isValid(checkpoint), "Checkpoint is not an index in this collection")
+            precondition(isValid(checkpoint))
             position = checkpoint
         }
         public mutating func restore(to checkpoint: Checkpoint) throws(Error) {
