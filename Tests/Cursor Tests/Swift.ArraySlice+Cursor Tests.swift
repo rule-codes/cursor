@@ -200,3 +200,35 @@ extension `Cursor Tests`.`Standard library cursors restore snapshots` {
         #expect(substring.mark() == 2)
     }
 }
+
+extension `Cursor Tests` {
+    @Suite
+    struct `A cursor takes elements while a predicate holds` {}
+}
+
+extension `Cursor Tests`.`A cursor takes elements while a predicate holds` {
+
+    @Test
+    func `It stops before the first element that fails`() {
+        var cursor = [2, 4, 5, 6][...]
+
+        #expect(cursor.take { $0.isMultiple(of: 2) } == [2, 4])
+        #expect(cursor == [5, 6])
+    }
+
+    @Test
+    func `It takes everything when no element fails`() {
+        var cursor = [2, 4][...]
+
+        #expect(cursor.take { $0.isMultiple(of: 2) } == [2, 4])
+        #expect(cursor.isEmpty)
+    }
+
+    @Test
+    func `It takes nothing when the first element fails`() {
+        var cursor = [1, 2][...]
+
+        #expect(cursor.take { $0.isMultiple(of: 2) }.isEmpty)
+        #expect(cursor == [1, 2])
+    }
+}
