@@ -4,8 +4,10 @@ public import Iterator
 extension Swift::ArraySlice: @retroactive Iterator.`Protocol`, Cursor.`Protocol`
 where Element: Equatable {
 
-    public typealias Failure = Never
+    @_implements(Iterator::Iterator.`Protocol`,Failure)
+    public typealias _IteratorFailure = Never
 
+    @_disfavoredOverload
     @inlinable
     public mutating func next() -> Element? {
         popFirst()
