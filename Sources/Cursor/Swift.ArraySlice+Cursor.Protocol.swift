@@ -10,6 +10,9 @@ where Element: Equatable {
     @_disfavoredOverload
     @inlinable
     public mutating func next() -> Element? {
-        popFirst()
+        guard startIndex < endIndex else { return nil }
+        let element = self[startIndex]
+        self = self[(startIndex + 1)..<endIndex]
+        return element
     }
 }
