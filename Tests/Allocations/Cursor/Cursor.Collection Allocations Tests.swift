@@ -4,8 +4,7 @@
     import Testing
 
     extension Allocations {
-        // SAFETY: set once at first use and never mutated.
-        nonisolated(unsafe) static let collectionCursor = Cursor.Collection([1, 2, 3])
+        static let collectionCursor = Cursor.Collection([1, 2, 3])
 
         @Test
         func `Cursor.Collection.take() makes no allocation`() {
@@ -25,19 +24,24 @@
 
         @Test
         func `Cursor.Collection.seek(to:) makes no allocation`() {
+            let mark = Self.collectionCursor.checkpoint
             Self.record("Cursor.Collection.seek(to:)", expected: 0) {
                 var cursor = Self.collectionCursor
-                cursor.seek(to: 2)
-                Benchmark.consume(cursor.checkpoint)
+                cursor.seek(to: mark)
+                Benchmark.consume(cursor.count)
             }
         }
 
         @Test
-        func `Cursor.Collection.restore(to:) makes no allocation`() {
-            Self.record("Cursor.Collection.restore(to:)", expected: 0) {
-                var cursor = Self.collectionCursor
-                do { Benchmark.consume(try cursor.restore(to: 1)) } catch { Benchmark.consume(0) }
-            }
+        func `Cursor.Collection.Checkpoint.==(_:_:) makes no allocation`() {
+            let mark = Self.collectionCursor.checkpoint
+            Self.record("Cursor.Collection.Checkpoint.==(_:_:)", expected: 0) { Benchmark.consume(mark == mark) }
+        }
+
+        @Test
+        func `Cursor.Collection.Checkpoint.<(_:_:) makes no allocation`() {
+            let mark = Self.collectionCursor.checkpoint
+            Self.record("Cursor.Collection.Checkpoint.<(_:_:)", expected: 0) { Benchmark.consume(mark < mark) }
         }
     }
 #endif

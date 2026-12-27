@@ -1,0 +1,72 @@
+[
+  {
+    "place": "Sources/Cursor/Collection/Cursor.Collection.swift count index",
+    "digest": "e5142f70f6273b29-2f761744ab15ebaa",
+    "claim": "safe",
+    "reason": "Every index of base, base.endIndex included, is accepted here. position is always an index of base: init(_:) sets it to base.startIndex, next() moves it one step only where first gave an element, so position is not base.endIndex, take(_:) moves it by at most count steps, and seek(to:) takes over a whole cursor, the position together with its own base. No code outside this package writes either.",
+    "writer": 10053
+  },
+  {
+    "place": "Sources/Cursor/Collection/Cursor.Collection.swift consumed index",
+    "digest": "931ed3fcf2443d9f-2f761744ab15ebaa",
+    "claim": "safe",
+    "reason": "Every index of base, base.endIndex included, is accepted here. position is always an index of base: init(_:) sets it to base.startIndex, next() moves it one step only where first gave an element, so position is not base.endIndex, take(_:) moves it by at most count steps, and seek(to:) takes over a whole cursor, the position together with its own base. No code outside this package writes either.",
+    "writer": 10053
+  },
+  {
+    "place": "Sources/Cursor/Collection/Cursor.Collection.swift first index",
+    "digest": "ba704f2e95209abf-590c9b11828be5bc",
+    "claim": "safe",
+    "reason": "isEmpty is false here, so position is not base.endIndex. position is always an index of base: init(_:) sets it to base.startIndex, next() moves it one step only where first gave an element, so position is not base.endIndex, take(_:) moves it by at most count steps, and seek(to:) takes over a whole cursor, the position together with its own base. No code outside this package writes either.",
+    "writer": 10053
+  },
+  {
+    "place": "Sources/Cursor/Collection/Cursor.Collection.swift remaining index",
+    "digest": "8c9cf0fd8bebd43e-2f761744ab15ebaa",
+    "claim": "safe",
+    "reason": "Every index of base, base.endIndex included, is accepted here. position is always an index of base: init(_:) sets it to base.startIndex, next() moves it one step only where first gave an element, so position is not base.endIndex, take(_:) moves it by at most count steps, and seek(to:) takes over a whole cursor, the position together with its own base. No code outside this package writes either.",
+    "writer": 10053
+  },
+  {
+    "place": "Sources/Cursor/Collection/Cursor.Collection.swift next index",
+    "digest": "fb54f9b43cd1b2f4-19cf49271c83d4d8",
+    "claim": "safe",
+    "reason": "`guard let element = first` comes before it, and first gives an element only where position is not base.endIndex. position is always an index of base: init(_:) sets it to base.startIndex, next() moves it one step only where first gave an element, so position is not base.endIndex, take(_:) moves it by at most count steps, and seek(to:) takes over a whole cursor, the position together with its own base. No code outside this package writes either.",
+    "writer": 10053
+  },
+  {
+    "place": "Sources/Cursor/Collection/Cursor.Collection.swift take index",
+    "digest": "9f923935965832f1-d4ee97349bcbeafc",
+    "claim": "safe",
+    "reason": "`distance <= available` comes before it, where available is count, the number of steps from position to base.endIndex. position is always an index of base: init(_:) sets it to base.startIndex, next() moves it one step only where first gave an element, so position is not base.endIndex, take(_:) moves it by at most count steps, and seek(to:) takes over a whole cursor, the position together with its own base. No code outside this package writes either.",
+    "writer": 10053
+  },
+  {
+    "place": "Sources/Cursor/Collection/Cursor.Collection.swift element index",
+    "digest": "b0badd3ac00942d8-8113d5e218195ca7",
+    "claim": "safe",
+    "reason": "`distance < count` comes before it, so the index lies before base.endIndex. position is always an index of base: init(_:) sets it to base.startIndex, next() moves it one step only where first gave an element, so position is not base.endIndex, take(_:) moves it by at most count steps, and seek(to:) takes over a whole cursor, the position together with its own base. No code outside this package writes either.",
+    "writer": 10053
+  },
+  {
+    "place": "Sources/Cursor/Collection/Cursor.Collection.swift element index",
+    "digest": "29e867565e176e1b-8113d5e218195ca7",
+    "claim": "safe",
+    "reason": "`distance < count` comes before it, and count is the number of steps from position to base.endIndex. position is always an index of base: init(_:) sets it to base.startIndex, next() moves it one step only where first gave an element, so position is not base.endIndex, take(_:) moves it by at most count steps, and seek(to:) takes over a whole cursor, the position together with its own base. No code outside this package writes either.",
+    "writer": 10053
+  },
+  {
+    "place": "Sources/Cursor/Swift.ArraySlice+Cursor.Protocol.swift next index",
+    "digest": "be6c5202b5ff8029",
+    "claim": "safe",
+    "reason": "`guard startIndex < endIndex else { return nil }` comes before it, so startIndex + 1 is at most endIndex, and the range lies within the bounds of the slice.",
+    "writer": 10053
+  },
+  {
+    "place": "Sources/Cursor/Swift.ArraySlice+Cursor.Protocol.swift next range",
+    "digest": "f94523bc6e8f5b4e",
+    "claim": "safe",
+    "reason": "`guard startIndex < endIndex else { return nil }` comes before it, so startIndex + 1 is at most endIndex and the bounds do not cross.",
+    "writer": 10053
+  }
+]

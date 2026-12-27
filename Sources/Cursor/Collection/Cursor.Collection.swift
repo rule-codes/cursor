@@ -18,58 +18,48 @@
     extension Cursor.Collection: Cursor.`Protocol` {
         public typealias Element = Base.Element
         public typealias Failure = Never
-        public typealias Checkpoint = Base.Index
     }
 
     extension Cursor.Collection {
-        public var checkpoint: Checkpoint { position }
+        @inlinable
+        public var checkpoint: Checkpoint { Checkpoint(self) }
+        @inlinable
         public var count: Int { base.distance(from: position, to: base.endIndex) }
         public var consumed: Int { base.distance(from: base.startIndex, to: position) }
+        @inlinable
         public var isEmpty: Bool { position == base.endIndex }
+        @inlinable
         public var first: Element? { isEmpty ? nil : base[position] }
+        @inlinable
         public var remaining: Base.SubSequence { base[position...] }
 
+        @inlinable
         public mutating func next() -> Element? {
-            guard !isEmpty else { return nil }
-            let element = base[position]
+            guard let element = first else { return nil }
             base.formIndex(after: &position)
             return element
         }
-        private func isValid(_ candidate: Base.Index) -> Bool {
-            var index = base.startIndex
-            while index != base.endIndex {
-                if index == candidate { return true }
-                base.formIndex(after: &index)
-            }
-            return candidate == base.endIndex
-        }
+        @inlinable
         public mutating func seek(to checkpoint: Checkpoint) {
-            precondition(isValid(checkpoint))
-            position = checkpoint
-        }
-        public mutating func restore(to checkpoint: Checkpoint) throws(Error) {
-            guard isValid(checkpoint) else { throw .invalidCheckpoint }
-            position = checkpoint
+            self = checkpoint.cursor
         }
         @inlinable
         @discardableResult
         public mutating func take() throws(Error) -> Element {
-            guard !isEmpty else { throw .empty }
-            let element = base[position]
-            base.formIndex(after: &position)
+            guard let element = next() else { throw .empty }
             return element
         }
+        @inlinable
         public mutating func take(_ count: Cardinal) throws(Error) {
-            let available = Cardinal(UInt(self.count))
-            guard count <= available, let distance = Int(exactly: count) else {
-                throw .insufficientElements(requested: count, available: available)
+            let available = self.count
+            guard let distance = Int(exactly: count), distance <= available else {
+                throw .insufficientElements(requested: count, available: Cardinal(UInt(available)))
             }
             position = base.index(position, offsetBy: distance)
         }
+        @inlinable
         public func element(at offset: Cardinal) throws(Error) -> Element {
-            guard offset < Cardinal(UInt(count)), let distance = Int(exactly: offset) else {
-                throw .invalidOffset(offset)
-            }
+            guard let distance = Int(exactly: offset), distance < count else { throw .invalidOffset(offset) }
             return base[base.index(position, offsetBy: distance)]
         }
     }

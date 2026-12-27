@@ -78,17 +78,12 @@
             let cp = slice.checkpoint
             _ = try slice.take()
             #expect(slice.first == 3)
-            do throws(Cursor.Collection<[Int]>.Error) {
-                try slice.restore(to: cp)
-            } catch {
-                Issue.record("restore(to:) failed: \(error)")
-                return
-            }
+            slice.seek(to: cp)
             #expect(slice.first == 2)
         }
 
         @Test
-        func `checkpoint and restore roundtrip`() throws(Cursor.Collection<[Int]>.Error) {
+        func `checkpoint and seek roundtrip`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
             let cp = slice.checkpoint
@@ -96,12 +91,7 @@
             _ = try slice.take()
             let expectedCount3 = 3
             #expect(slice.count == expectedCount3)
-            do throws(Cursor.Collection<[Int]>.Error) {
-                try slice.restore(to: cp)
-            } catch {
-                Issue.record("restore(to:) failed: \(error)")
-                return
-            }
+            slice.seek(to: cp)
             let expectedCount5 = 5
             #expect(slice.count == expectedCount5)
             #expect(slice.first == 1)
@@ -179,34 +169,24 @@
             let cp = slice.checkpoint
             #expect(try slice.take() == 42)
             #expect(slice.isEmpty)
-            do throws(Cursor.Collection<[Int]>.Error) {
-                try slice.restore(to: cp)
-            } catch {
-                Issue.record("restore(to:) failed: \(error)")
-                return
-            }
+            slice.seek(to: cp)
             #expect(slice.first == 42)
         }
 
         @Test
-        func `restore to checkpoint at end`() throws(Cursor.Collection<[Int]>.Error) {
+        func `seek to checkpoint at end`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2]
             var slice = Cursor.Collection(collection)
             _ = try slice.take()
             _ = try slice.take()
             let cpAtEnd = slice.checkpoint
             #expect(slice.isEmpty)
-            do throws(Cursor.Collection<[Int]>.Error) {
-                try slice.restore(to: cpAtEnd)
-            } catch {
-                Issue.record("restore(to:) failed: \(error)")
-                return
-            }
+            slice.seek(to: cpAtEnd)
             #expect(slice.isEmpty)
         }
 
         @Test
-        func `nested checkpoint restore`() throws(Cursor.Collection<[Int]>.Error) {
+        func `nested checkpoint seek`() throws(Cursor.Collection<[Int]>.Error) {
             let collection = [1, 2, 3, 4, 5]
             var slice = Cursor.Collection(collection)
             let cp1 = slice.checkpoint
@@ -215,19 +195,9 @@
             _ = try slice.take()
             _ = try slice.take()
             #expect(slice.first == 4)
-            do throws(Cursor.Collection<[Int]>.Error) {
-                try slice.restore(to: cp2)
-            } catch {
-                Issue.record("restore(to:) failed: \(error)")
-                return
-            }
+            slice.seek(to: cp2)
             #expect(slice.first == 2)
-            do throws(Cursor.Collection<[Int]>.Error) {
-                try slice.restore(to: cp1)
-            } catch {
-                Issue.record("restore(to:) failed: \(error)")
-                return
-            }
+            slice.seek(to: cp1)
             #expect(slice.first == 1)
         }
 
@@ -282,12 +252,7 @@
             _ = try input.take()
             #expect(input.first == 0x6C)
 
-            do throws(Cursor.Collection<[UInt8]>.Error) {
-                try input.restore(to: cp)
-            } catch {
-                Issue.record("restore(to:) failed: \(error)")
-                return
-            }
+            input.seek(to: cp)
             #expect(input.first == 0x48)
         }
 
@@ -343,6 +308,79 @@
 
             #expect(slice.first == 1)
             #expect(slice.consumed == 0)
+        }
+
+        @Test
+        func `take(n) takes every element that is left`() throws(Cursor.Collection<[Int]>.Error) {
+            var slice = Cursor.Collection([1, 2, 3])
+            _ = slice.next()
+
+            try slice.take(Cardinal(2))
+
+            #expect(slice.isEmpty)
+            #expect(slice.consumed == 3)
+        }
+
+        @Test
+        func `an offset equal to the count is no element`() {
+            let slice = Cursor.Collection([1, 2, 3])
+
+            #expect(throws: Cursor.Collection<[Int]>.Error.invalidOffset(3)) {
+                try slice.element(at: 3)
+            }
+        }
+
+        @Test
+        func `a count or an offset past Int is refused`() {
+            var slice = Cursor.Collection([1, 2, 3])
+
+            #expect(
+                throws: Cursor.Collection<[Int]>.Error.insufficientElements(requested: .max, available: 3)
+            ) {
+                try slice.take(Cardinal.max)
+            }
+            #expect(throws: Cursor.Collection<[Int]>.Error.invalidOffset(.max)) {
+                try slice.element(at: .max)
+            }
+            #expect(slice.first == 1)
+        }
+
+        @Test
+        func `seek to a checkpoint of a longer collection reads that collection`() {
+            var long = Cursor.Collection([1, 2, 3, 4])
+            _ = long.next()
+            _ = long.next()
+            var short = Cursor.Collection([9])
+
+            short.seek(to: long.checkpoint)
+
+            #expect(Array(short.remaining) == [3, 4])
+            #expect(short.consumed == 2)
+        }
+
+        @Test
+        func `checkpoints are ordered by position`() {
+            var slice = Cursor.Collection([1, 1])
+            let start = slice.checkpoint
+            _ = slice.next()
+
+            #expect(start < slice.checkpoint)
+            #expect(!(slice.checkpoint < start))
+            #expect(!(start < start))
+            #expect(start != slice.checkpoint)
+            slice.seek(to: start)
+            #expect(start == slice.checkpoint)
+        }
+
+        @Test
+        func `a string is read character by character`() throws(Cursor.Collection<String>.Error) {
+            var slice = Cursor.Collection("e\u{301}🇳🇱a")
+
+            #expect(slice.count == 3)
+            #expect(slice.next() == "e\u{301}")
+            #expect(try slice.element(at: 1) == "a")
+            try slice.take(2)
+            #expect(slice.next() == nil)
         }
     }
 #endif

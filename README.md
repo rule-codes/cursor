@@ -34,7 +34,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `ArraySlice.Failure` (typealias)
 - `Cursor` (enum)
 - `Cursor.Collection` (struct)
-- `Cursor.Collection.Checkpoint` (typealias)
+- `Cursor.Collection.Checkpoint` (struct)
 - `Cursor.Collection.Element` (typealias)
 - `Cursor.Collection.Error` (enum)
 - `Cursor.Collection.Failure` (typealias)
