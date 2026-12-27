@@ -42,7 +42,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Checkpoint", package: "checkpoint"),
-                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Collection"])),
             ],
             path: "Sources/Cursor"
         ),
@@ -50,7 +50,7 @@ let package = Package(
             name: "Cursor Tests",
             dependencies: [
                 .target(name: "Cursor"),
-                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Collection"])),
                 .product(name: "Checkpoint Test Support", package: "checkpoint"),
                 .product(name: "Compiler Test Support", package: "compiler"),
             ],
