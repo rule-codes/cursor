@@ -11,6 +11,14 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/cursor", branch: "main")`
 - `.product(name: "Cursor", package: "cursor")`
 
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
+
 ## Products
 
 - `Cursor` (library)
@@ -31,7 +39,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ### Cursor
 
-- `ArraySlice.Failure` (typealias)
 - `Cursor` (enum)
 - `Cursor.Collection` (struct)
 - `Cursor.Collection.Checkpoint` (struct)
@@ -39,4 +46,3 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Cursor.Collection.Error` (enum)
 - `Cursor.Collection.Failure` (typealias)
 - `Cursor.Protocol` (protocol)
-- `Substring.Failure` (typealias)
