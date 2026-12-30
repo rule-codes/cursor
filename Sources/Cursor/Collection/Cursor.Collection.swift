@@ -64,4 +64,6 @@
         }
     }
     extension Cursor.Collection: Sendable where Base: Sendable, Base.Index: Sendable {}
+    extension Cursor.Collection: Equatable where Base: Equatable, Base.Index: Equatable {}
+    extension Cursor.Collection: Hashable where Base: Hashable, Base.Index: Hashable {}
 #endif
