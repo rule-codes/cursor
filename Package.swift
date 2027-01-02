@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Cursor", targets: ["Cursor"])
+        .library(name: "Cursor", targets: ["Cursor"]),
+        .library(name: "Cursor Test Support", targets: ["Cursor Test Support"]),
     ],
     traits: [
         .trait(
@@ -46,10 +47,18 @@ let package = Package(
             ],
             path: "Sources/Cursor"
         ),
+        .target(
+            name: "Cursor Test Support",
+            dependencies: [
+                .target(name: "Cursor")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Cursor Tests",
             dependencies: [
                 .target(name: "Cursor"),
+                .target(name: "Cursor Test Support"),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Collection"])),
                 .product(name: "Checkpoint Test Support", package: "checkpoint"),
                 .product(name: "Compiler Test Support", package: "compiler"),
